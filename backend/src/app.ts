@@ -1,7 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import cookieParser from 'cookie-parser';
+
 import './models/Shop';
 import './models/Department';
 import './models/Role';
@@ -13,30 +14,34 @@ import './models/Caisse';
 import './models/CaisseDaily';
 import './models/AuditLog';
 import './models/Employee';
-import authRoutes from './routes/authRoutes';
-import dotenv from 'dotenv';
 
-dotenv.config();
+import authRoutes from './routes/authRoutes';
+
 const app = express();
 
-// Security middleware
+
+
+// These must come BEFORE routes
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
 app.use(helmet());
 app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:5173',
-  credentials: true
+  credentials: true,
 }));
-app.use(rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100
-}));
+// Log every request
+app.use((req, _res, next) => {
+  console.log(`→ ${req.method} ${req.path}`, req.body);
+  next();
+});
 
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
-//Routes
 app.use('/api/auth', authRoutes);
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+
+app.post('/api/health', (_req, res) => {
+    res.json({ status: 'ok', body: _req.body });
+
 });
 
 export default app;

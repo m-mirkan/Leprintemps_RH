@@ -23,7 +23,9 @@ const seed = async () => {
     await User.deleteMany({});
     console.log('🗑️  Cleared existing data');
 
-    // Create shops
+    // -----------------------
+    // Shops
+    // -----------------------
     const shop1 = await Shop.create({
       name: 'Alger Centre',
       city: 'Alger',
@@ -40,7 +42,9 @@ const seed = async () => {
 
     console.log('✅ Shops created');
 
-    // Create departments
+    // -----------------------
+    // Departments
+    // -----------------------
     const caisseDept = await Department.create({
       name: 'Caisse',
       shopId: shop1._id,
@@ -49,7 +53,9 @@ const seed = async () => {
 
     console.log('✅ Departments created');
 
-    // Create roles
+    // -----------------------
+    // Roles
+    // -----------------------
     const caissierRole = await Role.create({
       name: 'CAISSIER',
       label: 'Caissier',
@@ -64,7 +70,9 @@ const seed = async () => {
 
     console.log('✅ Roles created');
 
-    // Create boss employee
+    // -----------------------
+    // Employees
+    // -----------------------
     const bossEmployee = await Employee.create({
       fullName: 'Ghiles Boudiaf',
       email: 'ghiles@leprintemps.com',
@@ -72,13 +80,12 @@ const seed = async () => {
       matricule: 'EMP-001',
       joinDate: new Date('2020-01-01'),
       roleId: caissierRole._id,
-      shopIds: [],             // empty = access to all shops
+      shopIds: [], // access all shops
       departmentId: caisseDept._id,
       profile: 'GRADUATED',
       status: 'ACTIVE',
     });
 
-    // Create respo employee
     const respoEmployee = await Employee.create({
       fullName: 'Mohamed Cherfa',
       email: 'mohamed@leprintemps.com',
@@ -86,13 +93,12 @@ const seed = async () => {
       matricule: 'EMP-002',
       joinDate: new Date('2021-06-01'),
       roleId: caissierRole._id,
-      shopIds: [shop1._id],    // only shop 1
+      shopIds: [shop1._id], // only shop 1
       departmentId: caisseDept._id,
       profile: 'GRADUATED',
       status: 'ACTIVE',
     });
 
-    // Create caissier employee (no user account)
     await Employee.create({
       fullName: 'Karim Bensaid',
       email: 'karim@leprintemps.com',
@@ -121,7 +127,9 @@ const seed = async () => {
 
     console.log('✅ Employees created');
 
-    // Create boss user account (full permissions)
+    // -----------------------
+    // Users
+    // -----------------------
     const bossPassword = await bcrypt.hash('boss123', 12);
     await User.create({
       employeeId: bossEmployee._id,
@@ -134,9 +142,9 @@ const seed = async () => {
         caisse:    { view: true, create: true, edit: true, delete: true },
         shop:      { view: true, create: true, edit: true, delete: true },
       },
+      refreshTokens: [], // NEW
     });
 
-    // Create respo user account (limited permissions)
     const respoPassword = await bcrypt.hash('respo123', 12);
     await User.create({
       employeeId: respoEmployee._id,
@@ -149,6 +157,7 @@ const seed = async () => {
         caisse:    { view: true, create: false, edit: false, delete: false },
         shop:      { view: true, create: false, edit: false, delete: false },
       },
+      refreshTokens: [], // NEW
     });
 
     console.log('✅ Users created');

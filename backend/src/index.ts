@@ -1,8 +1,10 @@
-import app from './app';
 import dotenv from 'dotenv';
-import mongoose from 'mongoose';
+import path from 'path';
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+
+import app from './app';
+import mongoose from 'mongoose';
 
 const PORT = process.env.PORT || 3001;
 const MONGO_URI = process.env.MONGO_URI;

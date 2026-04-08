@@ -1,5 +1,8 @@
 {
   "watch": ["src"],
   "ext": "ts",
-  "exec": "ts-node src/index.ts"
+  "exec": "ts-node --project tsconfig.json src/index.ts",
+  "env": {
+    "NODE_ENV": "development"
+  }
 }

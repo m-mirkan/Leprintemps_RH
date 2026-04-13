@@ -16,6 +16,11 @@ import './models/AuditLog';
 import './models/Employee';
 
 import authRoutes from './routes/authRoutes';
+import employeeRoutes from './routes/employeeRoutes';
+import planningRoutes from './routes/planningRoutes';
+import attendanceRoutes from './routes/attendanceRoutes';
+import pauseRoutes from './routes/pauseRoutes';
+import { shopRouter, departmentRouter } from './routes/Shoproutes ';
 
 const app = express();
 
@@ -36,12 +41,15 @@ app.use((req, _res, next) => {
   console.log(`→ ${req.method} ${req.path}`, req.body);
   next();
 });
-
+app.use('/api/pause', pauseRoutes);
+app.use('/api/attendance', attendanceRoutes);
+app.use('/api/employees', employeeRoutes);
+app.use('/api/planning', planningRoutes);
+app.use('/api/shops', shopRouter);
+app.use('/api/departments', departmentRouter);
 app.use('/api/auth', authRoutes);
-
 app.post('/api/health', (_req, res) => {
-    res.json({ status: 'ok', body: _req.body });
-
+  console.log(`→ ${_req.method} ${_req.path}`, _req.body);
 });
 
 export default app;

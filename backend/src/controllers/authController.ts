@@ -1,12 +1,18 @@
 import { Request, Response } from 'express';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
+import crypto from 'crypto';
 import User from '../models/User';
 import Employee from '../models/Employee';
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_TIME_MINUTES = 15;
 const MAX_REFRESH_TOKENS_PER_USER = 5;
+
+// Hash refresh token before storing in DB
+const hashToken = (token: string): string => {
+  return crypto.createHash('sha256').update(token).digest('hex');
+};
 
 const issueTokens = (userId: string) => {
   const jwtSecret = process.env.JWT_SECRET;
@@ -16,7 +22,7 @@ const issueTokens = (userId: string) => {
   if (!refreshSecret) throw new Error('REFRESH_TOKEN_SECRET is not defined');
 
   const jwtOptions: SignOptions = {
-    expiresIn: (process.env.JWT_EXPIRES_IN as SignOptions['expiresIn']) || '8h',
+    expiresIn: (process.env.JWT_EXPIRES_IN as SignOptions['expiresIn']) || '15m',
   };
 
   const accessToken = jwt.sign({ userId }, jwtSecret, jwtOptions);
@@ -27,12 +33,6 @@ const issueTokens = (userId: string) => {
 
 export const login = async (req: Request, res: Response) => {
   try {
-    console.log('✅ login hit');
-    console.log('JWT_SECRET:', process.env.JWT_SECRET);
-  console.log('BODY:', req.body);        // add this
-    console.log('EMAIL:', req.body.email); // add this
-    console.log('PASS:', req.body.password); // add this
-    console.log('RAW BODY:', JSON.stringify(req.body));
     const { email, password } = req.body;
     if (!email || !password)
       return res.status(400).json({ error: 'Email and password required' });
@@ -59,17 +59,19 @@ export const login = async (req: Request, res: Response) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
+    // Reset on success
     user.failedLoginAttempts = 0;
     user.lockedUntil = undefined;
     user.lastLogin = new Date();
 
     const { accessToken, refreshToken } = issueTokens(user._id.toString());
 
-    // Store refresh token plaintext for now
+    // Hash refresh token before storing in DB
+    const hashedRefreshToken = hashToken(refreshToken);
     if (user.refreshTokens.length >= MAX_REFRESH_TOKENS_PER_USER) {
       user.refreshTokens.shift();
     }
-    user.refreshTokens.push(refreshToken);
+    user.refreshTokens.push(hashedRefreshToken); // store hashed ✅
     await user.save();
 
     const employee = await Employee.findById(user.employeeId)
@@ -77,6 +79,7 @@ export const login = async (req: Request, res: Response) => {
       .populate('shopIds')
       .populate('departmentId');
 
+    // Send plain refresh token in cookie — not the hash
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -120,18 +123,21 @@ export const refresh = async (req: Request, res: Response) => {
     if (!user || !user.isActive)
       return res.status(401).json({ error: 'User not found or inactive' });
 
-    const matchIndex = user.refreshTokens.indexOf(incomingToken);
+    // Hash incoming token and compare with stored hashes
+    const hashedIncoming = hashToken(incomingToken);
+    const matchIndex = user.refreshTokens.indexOf(hashedIncoming);
     if (matchIndex === -1)
       return res.status(401).json({ error: 'Refresh token not recognized' });
 
-    // Rotate
+    // Rotate — remove old hash, add new hash
     user.refreshTokens.splice(matchIndex, 1);
     const { accessToken, refreshToken: newRefreshToken } = issueTokens(user._id.toString());
+    const hashedNewToken = hashToken(newRefreshToken);
 
     if (user.refreshTokens.length >= MAX_REFRESH_TOKENS_PER_USER) {
       user.refreshTokens.shift();
     }
-    user.refreshTokens.push(newRefreshToken);
+    user.refreshTokens.push(hashedNewToken); // store hashed ✅
     await user.save();
 
     res.cookie('refreshToken', newRefreshToken, {
@@ -168,7 +174,9 @@ export const logout = async (req: Request, res: Response) => {
 
     const user = await User.findById(decoded.userId);
     if (user) {
-      user.refreshTokens = user.refreshTokens.filter(t => t !== incomingToken);
+      // Hash incoming and remove matching hash from DB
+      const hashedIncoming = hashToken(incomingToken);
+      user.refreshTokens = user.refreshTokens.filter(t => t !== hashedIncoming);
       await user.save();
     }
 

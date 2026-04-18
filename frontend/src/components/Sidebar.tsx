@@ -2,23 +2,27 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useState } from 'react';
 
-const CalendarIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="4" width="18" height="18" rx="2"/>
-    <path d="M16 2v4M8 2v4M3 10h18"/>
+const PlanningIcon = () => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+  </svg>
+);
+
+const LiveIcon = () => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>
   </svg>
 );
 
 const EmployeesIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-    <circle cx="9" cy="7" r="4"/>
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
     <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
   </svg>
 );
 
 const LogoutIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
   </svg>
 );
@@ -35,7 +39,7 @@ export default function Sidebar() {
   };
 
   const initials = employee?.fullName
-    ? employee.fullName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+    ? employee.fullName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
     : '??';
 
   return (
@@ -44,216 +48,101 @@ export default function Sidebar() {
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap');
 
         .sb-root {
-          width: 240px;
-          min-height: 100vh;
-          display: flex;
-          flex-direction: column;
-          background: linear-gradient(180deg, #081510 0%, #060e0a 100%);
-          border-right: 1px solid rgba(180,155,100,0.1);
-          position: relative;
-          font-family: 'DM Sans', sans-serif;
+          width: 232px; min-height: 100vh; display: flex; flex-direction: column;
+          background: linear-gradient(180deg, #060e0a 0%, #040a07 100%);
+          border-right: 1px solid rgba(180,155,100,0.08);
+          position: relative; font-family: 'DM Sans', sans-serif;
         }
-
-        /* Subtle right edge glow */
         .sb-root::after {
-          content: '';
-          position: absolute;
-          top: 0; right: -1px; bottom: 0;
-          width: 1px;
-          background: linear-gradient(180deg, transparent 0%, rgba(180,155,100,0.15) 30%, rgba(180,155,100,0.15) 70%, transparent 100%);
+          content: ''; position: absolute; top: 0; right: -1px; bottom: 0; width: 1px;
+          background: linear-gradient(180deg, transparent 0%, rgba(180,155,100,0.12) 30%, rgba(180,155,100,0.12) 70%, transparent 100%);
         }
 
-        /* Brand */
         .sb-brand {
-          padding: 2rem 1.5rem 1.5rem;
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          border-bottom: 1px solid rgba(180,155,100,0.08);
+          padding: 1.75rem 1.5rem 1.5rem;
+          display: flex; align-items: center; gap: 0.75rem;
+          border-bottom: 1px solid rgba(180,155,100,0.07);
         }
+        .sb-brand-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(180,155,100,0.18); flex-shrink: 0; }
+        .sb-brand-name { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; font-weight: 400; color: #ede0c8; letter-spacing: 0.05em; line-height: 1.2; }
+        .sb-brand-sub  { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(180,155,100,0.38); }
 
-        .sb-brand-logo {
-          width: 36px; height: 36px;
-          border-radius: 50%;
-          object-fit: cover;
-          border: 1px solid rgba(180,155,100,0.2);
-          flex-shrink: 0;
-        }
-
-        .sb-brand-name {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 1rem;
-          font-weight: 400;
-          color: #f0e8d5;
-          letter-spacing: 0.05em;
-          line-height: 1.2;
-        }
-
-        .sb-brand-sub {
-          font-size: 0.6rem;
-          letter-spacing: 0.15em;
-          text-transform: uppercase;
-          color: rgba(180,155,100,0.45);
-          font-family: 'DM Sans', sans-serif;
-        }
-
-        /* Nav */
-        .sb-nav {
-          flex: 1;
-          padding: 1.5rem 0.75rem;
-          display: flex;
-          flex-direction: column;
-          gap: 0.25rem;
-        }
+        .sb-nav { flex: 1; padding: 1.25rem 0.75rem; display: flex; flex-direction: column; gap: 0.2rem; }
 
         .sb-nav-label {
-          font-size: 0.58rem;
-          letter-spacing: 0.2em;
-          text-transform: uppercase;
-          color: rgba(180,155,100,0.3);
-          padding: 0 0.75rem;
-          margin-bottom: 0.5rem;
-          margin-top: 0.25rem;
+          font-size: 0.56rem; letter-spacing: 0.2em; text-transform: uppercase;
+          color: rgba(180,155,100,0.25); padding: 0 0.75rem;
+          margin-bottom: 0.4rem; margin-top: 0.25rem;
         }
 
         .sb-link {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          padding: 0.7rem 0.75rem;
-          border-radius: 2px;
-          color: rgba(220,200,160,0.5);
-          text-decoration: none;
-          font-size: 0.82rem;
-          font-weight: 400;
-          letter-spacing: 0.02em;
-          transition: all 0.2s;
-          position: relative;
+          display: flex; align-items: center; gap: 0.7rem;
+          padding: 0.65rem 0.75rem; border-radius: 1px;
+          color: rgba(200,180,130,0.42); text-decoration: none;
+          font-size: 0.8rem; font-weight: 400; letter-spacing: 0.02em;
+          transition: all 0.18s; position: relative;
           border: 1px solid transparent;
         }
-
-        .sb-link:hover {
-          color: rgba(220,200,160,0.85);
-          background: rgba(180,155,100,0.06);
-          border-color: rgba(180,155,100,0.08);
-        }
-
+        .sb-link:hover { color: rgba(200,180,130,0.78); background: rgba(180,155,100,0.05); border-color: rgba(180,155,100,0.07); }
         .sb-link.active {
-          color: #f0e8d5;
-          background: rgba(27,67,50,0.4);
-          border-color: rgba(180,155,100,0.15);
+          color: #ede0c8;
+          background: rgba(27,67,50,0.35);
+          border-color: rgba(180,155,100,0.13);
         }
-
         .sb-link.active::before {
-          content: '';
-          position: absolute;
-          left: 0; top: 20%; bottom: 20%;
-          width: 2px;
-          background: linear-gradient(180deg, rgba(180,155,100,0.6), rgba(180,155,100,0.9), rgba(180,155,100,0.6));
+          content: ''; position: absolute; left: 0; top: 20%; bottom: 20%; width: 2px;
+          background: linear-gradient(180deg, rgba(180,155,100,0.5), rgba(180,155,100,0.85), rgba(180,155,100,0.5));
           border-radius: 0 2px 2px 0;
         }
+        .sb-icon { opacity: 0.65; flex-shrink: 0; transition: opacity 0.18s; }
+        .sb-link:hover .sb-icon, .sb-link.active .sb-icon { opacity: 1; }
 
-        .sb-link-icon {
-          opacity: 0.7;
-          flex-shrink: 0;
-          transition: opacity 0.2s;
+        /* Live dot on Live link */
+        .sb-live-dot {
+          width: 5px; height: 5px; border-radius: 50%;
+          background: rgba(80,200,130,0.85);
+          box-shadow: 0 0 0 0 rgba(80,200,130,0.3);
+          animation: sbpulse 2s ease-in-out infinite;
+          margin-left: auto;
+        }
+        @keyframes sbpulse {
+          0%   { box-shadow: 0 0 0 0 rgba(80,200,130,0.3); }
+          70%  { box-shadow: 0 0 0 4px rgba(80,200,130,0); }
+          100% { box-shadow: 0 0 0 0 rgba(80,200,130,0); }
         }
 
-        .sb-link:hover .sb-link-icon,
-        .sb-link.active .sb-link-icon {
-          opacity: 1;
-        }
+        .sb-div { height: 1px; background: linear-gradient(90deg, transparent, rgba(180,155,100,0.07), transparent); margin: 0.5rem 0; }
 
-        /* Divider */
-        .sb-div {
-          height: 1px;
-          background: linear-gradient(90deg, transparent, rgba(180,155,100,0.08), transparent);
-          margin: 0.75rem 0;
-        }
-
-        /* User profile at bottom */
-        .sb-user {
-          padding: 1.25rem 1.5rem;
-          border-top: 1px solid rgba(180,155,100,0.08);
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-
-        .sb-avatar {
-          width: 34px; height: 34px;
-          border-radius: 50%;
-          background: linear-gradient(135deg, #1b4332, #2d6a4f);
-          border: 1px solid rgba(180,155,100,0.2);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 0.7rem;
-          font-weight: 500;
-          color: rgba(240,232,213,0.9);
-          letter-spacing: 0.05em;
-          flex-shrink: 0;
-        }
-
-        .sb-user-info { flex: 1; min-width: 0; }
-
-        .sb-user-name {
-          font-size: 0.78rem;
-          font-weight: 500;
-          color: rgba(240,232,213,0.85);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .sb-user-email {
-          font-size: 0.62rem;
-          color: rgba(180,155,100,0.4);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        /* Logout button */
+        .sb-logout-wrap { padding: 0 0.75rem 1rem; }
         .sb-logout {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          padding: 0.65rem 0.75rem;
-          border-radius: 2px;
-          color: rgba(220,100,100,0.5);
-          background: none;
-          border: 1px solid transparent;
-          cursor: pointer;
-          font-family: 'DM Sans', sans-serif;
-          font-size: 0.82rem;
-          font-weight: 400;
-          letter-spacing: 0.02em;
-          transition: all 0.2s;
-          width: 100%;
-          text-align: left;
-          margin: 0 0.75rem;
-          width: calc(100% - 1.5rem);
+          display: flex; align-items: center; gap: 0.7rem;
+          padding: 0.65rem 0.75rem; border-radius: 1px;
+          color: rgba(200,90,90,0.45); background: none;
+          border: 1px solid transparent; cursor: pointer;
+          font-family: 'DM Sans', sans-serif; font-size: 0.8rem;
+          font-weight: 400; letter-spacing: 0.02em; transition: all 0.18s; width: 100%;
         }
+        .sb-logout:hover { color: rgba(200,90,90,0.8); background: rgba(200,70,70,0.05); border-color: rgba(200,70,70,0.1); }
+        .sb-logout:disabled { opacity: 0.35; cursor: not-allowed; }
 
-        .sb-logout:hover {
-          color: rgba(220,100,100,0.85);
-          background: rgba(220,80,80,0.06);
-          border-color: rgba(220,80,80,0.1);
+        .sb-user {
+          padding: 1rem 1.5rem 1.25rem;
+          border-top: 1px solid rgba(180,155,100,0.07);
+          display: flex; align-items: center; gap: 0.7rem;
         }
-
-        .sb-logout:disabled {
-          opacity: 0.4;
-          cursor: not-allowed;
+        .sb-avatar {
+          width: 32px; height: 32px; border-radius: 50%;
+          background: linear-gradient(135deg, #1b4332, #2d6a4f);
+          border: 1px solid rgba(180,155,100,0.18);
+          display: flex; align-items: center; justify-content: center;
+          font-size: 0.65rem; font-weight: 500; color: rgba(237,224,200,0.85);
+          flex-shrink: 0; letter-spacing: 0.04em;
         }
-
-        .sb-logout-bottom {
-          padding: 0 0 1.25rem;
-        }
+        .sb-user-name  { font-size: 0.76rem; font-weight: 500; color: rgba(237,224,200,0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sb-user-email { font-size: 0.6rem; color: rgba(180,155,100,0.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       `}</style>
 
       <aside className="sb-root">
-        {/* Brand */}
         <div className="sb-brand">
           <img src="/logoleprintemps.jpg" alt="Le Printemps" className="sb-brand-logo" />
           <div>
@@ -262,37 +151,38 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* Navigation */}
         <nav className="sb-nav">
           <div className="sb-nav-label">Workspace</div>
 
           <NavLink to="/planning" className={({ isActive }) => `sb-link ${isActive ? 'active' : ''}`}>
-            <span className="sb-link-icon"><CalendarIcon /></span>
+            <span className="sb-icon"><PlanningIcon /></span>
             Planning
           </NavLink>
 
+          <NavLink to="/live" className={({ isActive }) => `sb-link ${isActive ? 'active' : ''}`}>
+            <span className="sb-icon"><LiveIcon /></span>
+            Live Attendance
+            <span className="sb-live-dot" />
+          </NavLink>
+
+          <div className="sb-div" />
+
           <NavLink to="/employees" className={({ isActive }) => `sb-link ${isActive ? 'active' : ''}`}>
-            <span className="sb-link-icon"><EmployeesIcon /></span>
+            <span className="sb-icon"><EmployeesIcon /></span>
             Employees
           </NavLink>
         </nav>
 
-        {/* Logout */}
-        <div className="sb-logout-bottom">
-          <button
-            className="sb-logout"
-            onClick={handleLogout}
-            disabled={loggingOut}
-          >
-            <span className="sb-link-icon"><LogoutIcon /></span>
+        <div className="sb-logout-wrap">
+          <button className="sb-logout" onClick={handleLogout} disabled={loggingOut}>
+            <span className="sb-icon"><LogoutIcon /></span>
             {loggingOut ? 'Signing out…' : 'Sign Out'}
           </button>
         </div>
 
-        {/* User profile */}
         <div className="sb-user">
           <div className="sb-avatar">{initials}</div>
-          <div className="sb-user-info">
+          <div style={{minWidth:0}}>
             <div className="sb-user-name">{employee?.fullName || 'Unknown'}</div>
             <div className="sb-user-email">{user?.email || ''}</div>
           </div>

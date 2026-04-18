@@ -4,15 +4,16 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon",
-  "build": "tsc",
-  "start": "node dist/index.js",
-  "seed": "ts-node -r dotenv/config src/seed.ts"
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "seed": "ts-node -r dotenv/config src/seed.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@types/node-cron": "^3.0.11",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -23,6 +24,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.4.1",
     "multer": "^2.1.1",
+    "node-cron": "^4.2.1",
     "nodemailer": "^8.0.4",
     "redis": "^5.11.0",
     "socket.io": "^4.8.3",

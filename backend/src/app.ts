@@ -20,7 +20,9 @@ import employeeRoutes from './routes/employeeRoutes';
 import planningRoutes from './routes/planningRoutes';
 import attendanceRoutes from './routes/attendanceRoutes';
 import pauseRoutes from './routes/pauseRoutes';
-import { shopRouter, departmentRouter } from './routes/Shoproutes ';
+import { shopRouter, departmentRouter } from './routes/shopRoutes ';
+import roleRoutes from './routes/Roleroutes ';
+
 
 const app = express();
 
@@ -45,6 +47,8 @@ app.use('/api/pause', pauseRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/employees', employeeRoutes);
 app.use('/api/planning', planningRoutes);
+app.use('/api/roles', roleRoutes);
+
 app.use('/api/shops', shopRouter);
 app.use('/api/departments', departmentRouter);
 app.use('/api/auth', authRoutes);

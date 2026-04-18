@@ -3,15 +3,14 @@ import { AuthRequest } from '../middleware/auth';
 import Pause from '../models/Pause';
 import Planning from '../models/Planning';
 import Employee from '../models/Employee';
+import Attendance from '../models/Attendance';
 import mongoose from 'mongoose';
 
 const param = (p: string | string[] | undefined): string =>
   Array.isArray(p) ? p[0] : p || '';
 
 // ─────────────────────────────────────────────
-// START PAUSE
-// POST /api/pause/start
-// Body: { employeeId, planningId, shopId, departmentId }
+// START PAUSE — allowed when PRESENT or LATE
 // ─────────────────────────────────────────────
 export const startPause = async (req: AuthRequest, res: Response) => {
   try {
@@ -20,56 +19,39 @@ export const startPause = async (req: AuthRequest, res: Response) => {
     if (!employeeId || !planningId || !shopId || !departmentId)
       return res.status(400).json({ error: 'employeeId, planningId, shopId, departmentId are required' });
 
-    if (
-      !mongoose.Types.ObjectId.isValid(employeeId) ||
-      !mongoose.Types.ObjectId.isValid(planningId) ||
-      !mongoose.Types.ObjectId.isValid(shopId) ||
-      !mongoose.Types.ObjectId.isValid(departmentId)
-    )
+    if (!mongoose.Types.ObjectId.isValid(employeeId) || !mongoose.Types.ObjectId.isValid(planningId) ||
+        !mongoose.Types.ObjectId.isValid(shopId) || !mongoose.Types.ObjectId.isValid(departmentId))
       return res.status(400).json({ error: 'Invalid ID(s)' });
 
-    // Verify planning exists and is LIVE or PUBLISHED
     const planning = await Planning.findById(planningId);
     if (!planning)
       return res.status(404).json({ error: 'Planning not found' });
 
-    if (!['PUBLISHED', 'LIVE'].includes(planning.status))
+    if (!['DRAFT', 'PUBLISHED', 'LIVE'].includes(planning.status))
       return res.status(400).json({ error: 'Planning is not active' });
 
-    // Verify employee is in this planning and is PRESENT
-    const entry = planning.entries.find(
-      (e: any) => e.employeeId.toString() === employeeId
-    );
+    const entry = planning.entries.find((e: any) => e.employeeId.toString() === employeeId);
     if (!entry)
       return res.status(404).json({ error: 'Employee not found in this planning' });
 
-    if (entry.state !== 'PRESENT')
-      return res.status(400).json({ error: 'Employee must be PRESENT to take a pause' });
+    // ✅ PRESENT or LATE can pause
+    if (!['PRESENT', 'LATE'].includes(entry.state))
+      return res.status(400).json({
+        error: `Employee must be PRESENT or LATE to take a pause (current state: ${entry.state})`
+      });
 
-    // Check no active pause already exists
-    const activePause = await Pause.findOne({
-      employeeId,
-      planningId,
-      status: 'ON_PAUSE',
-    });
+    const activePause = await Pause.findOne({ employeeId, planningId, status: 'ON_PAUSE' });
     if (activePause)
       return res.status(409).json({ error: 'Employee already on pause' });
 
-    // Get employee for roleId
     const emp = await Employee.findById(employeeId);
     if (!emp || !emp.isActive)
       return res.status(404).json({ error: 'Employee not found or inactive' });
 
     const now = new Date();
     const pause = await Pause.create({
-      employeeId,
-      roleId: emp.roleId,
-      planningId,
-      shopId,
-      departmentId,
-      date: now,
-      startedAt: now,
-      status: 'ON_PAUSE',
+      employeeId, roleId: emp.roleId, planningId, shopId, departmentId,
+      date: now, startedAt: now, status: 'ON_PAUSE',
     });
 
     return res.status(201).json({ ok: true, pause });
@@ -79,8 +61,7 @@ export const startPause = async (req: AuthRequest, res: Response) => {
 };
 
 // ─────────────────────────────────────────────
-// END PAUSE
-// PATCH /api/pause/:pauseId/end
+// END PAUSE — updates totalPauseMinutes in Attendance
 // ─────────────────────────────────────────────
 export const endPause = async (req: AuthRequest, res: Response) => {
   try {
@@ -90,21 +71,23 @@ export const endPause = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ error: 'Invalid pauseId' });
 
     const pause = await Pause.findById(pauseId);
-    if (!pause)
-      return res.status(404).json({ error: 'Pause not found' });
-
+    if (!pause) return res.status(404).json({ error: 'Pause not found' });
     if (pause.status !== 'ON_PAUSE')
       return res.status(400).json({ error: `Pause is already ${pause.status}` });
 
     const now = new Date();
-    const durationMinutes = Math.round(
-      (now.getTime() - pause.startedAt!.getTime()) / 60000
-    );
+    const durationMinutes = Math.round((now.getTime() - pause.startedAt!.getTime()) / 60000);
 
     pause.endedAt = now;
     pause.durationMinutes = durationMinutes;
     pause.status = 'DONE';
     await pause.save();
+
+    // ✅ Accumulate in attendance so departure calc is correct
+    await Attendance.findOneAndUpdate(
+      { employeeId: pause.employeeId, planningId: pause.planningId },
+      { $inc: { totalPauseMinutes: durationMinutes } }
+    );
 
     return res.json({ ok: true, pause });
   } catch (error: any) {
@@ -114,8 +97,6 @@ export const endPause = async (req: AuthRequest, res: Response) => {
 
 // ─────────────────────────────────────────────
 // GET PAUSES BY PLANNING
-// GET /api/pause/planning/:planningId
-// Returns all pauses for a given planning (to display on screen)
 // ─────────────────────────────────────────────
 export const getPausesByPlanning = async (req: AuthRequest, res: Response) => {
   try {

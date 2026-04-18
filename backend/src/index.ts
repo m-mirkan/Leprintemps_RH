@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import path from 'path';
-
+import { startPlanningCron } from './utils/planningCron';
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 import app from './app';
@@ -18,6 +18,7 @@ mongoose
   .connect(MONGO_URI)
   .then(() => {
     console.log('✅ MongoDB connected');
+    startPlanningCron();
     app.listen(PORT, () => {
       console.log(`✅ Server running on port ${PORT}`);
     });

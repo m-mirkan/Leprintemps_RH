@@ -45,7 +45,9 @@ export default function PlanningPage() {
   const [selDate,  setSelDate]  = useState<Date | null>(null);
 
   // Shift
-  const [shift, setShift] = useState<'DAY'|'NIGHT'>('DAY');
+  const [shift,      setShift]      = useState<'DAY'|'NIGHT'>('DAY');
+  const [shiftStart, setShiftStart] = useState('08:00');
+  const [shiftEnd,   setShiftEnd]   = useState('20:00');
 
   // Employees & planning
   const [employees,    setEmployees]    = useState<Employee[]>([]);
@@ -105,6 +107,8 @@ export default function PlanningPage() {
           const plan = data.planning.find((p: any) => p.shift === shift);
           if (plan) {
             setExistingPlan(plan);
+            if (plan.shiftStart) setShiftStart(plan.shiftStart);
+            if (plan.shiftEnd)   setShiftEnd(plan.shiftEnd);
             const map: Record<string, EntryDraft> = {};
             plan.entries.forEach((e: any) => {
               const id = e.employeeId._id || e.employeeId;
@@ -170,6 +174,7 @@ export default function PlanningPage() {
     try {
       const payload = {
         date: formatDate(selDate), shift,
+        shiftStart, shiftEnd,
         shopId: selectedShop._id, departmentId: selectedDept._id,
         entries: Object.values(entries),
       };
@@ -579,12 +584,29 @@ export default function PlanningPage() {
             <div>
               <div className="pl-sec-label">Shift</div>
               <div className="pl-shift">
-                <button className={`pl-shift-btn ${shift==='DAY'?'active':''}`} onClick={() => setShift('DAY')}>
+                <button className={`pl-shift-btn ${shift==='DAY'?'active':''}`} onClick={() => { setShift('DAY'); setShiftStart('08:00'); setShiftEnd('20:00'); }}>
                   <SunIco /> Day
                 </button>
-                <button className={`pl-shift-btn ${shift==='NIGHT'?'active':''}`} onClick={() => setShift('NIGHT')}>
+                <button className={`pl-shift-btn ${shift==='NIGHT'?'active':''}`} onClick={() => { setShift('NIGHT'); setShiftStart('20:00'); setShiftEnd('08:00'); }}>
                   <MoonIco /> Night
                 </button>
+              </div>
+            </div>
+
+            {/* Shift window times */}
+            <div>
+              <div className="pl-sec-label">Shift Window</div>
+              <div style={{display:'flex', flexDirection:'column', gap:'0.5rem'}}>
+                <div>
+                  <div className="pl-time-lbl">Opens at</div>
+                  <input type="time" className="pl-time-in" value={shiftStart}
+                    onChange={e => setShiftStart(e.target.value)} />
+                </div>
+                <div>
+                  <div className="pl-time-lbl">Closes at</div>
+                  <input type="time" className="pl-time-in" value={shiftEnd}
+                    onChange={e => setShiftEnd(e.target.value)} />
+                </div>
               </div>
             </div>
           </div>
